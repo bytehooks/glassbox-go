@@ -91,6 +91,12 @@ _, err = gb.ResumeSandbox(ctx, sbx.ID) // carries on where it left off
 
 While paused, the lifetime clock stops and Exec, files and network changes are refused.
 
+## Fork
+
+Create the sandbox with `Forkable: true`, then `gb.ForkSandbox(ctx, id, "")` copies it with its memory, running
+processes and files; wait for the copy with `WaitUntilRunning`. The copy runs on the same host and is billed as a new
+sandbox. Its network rules are fixed (public with a deny list, or none; allowlists can't be forked yet).
+
 ## See what ran inside
 
 Create the sandbox with `Capture: true`, then call `gb.Activity(ctx, id)` to get the processes, file

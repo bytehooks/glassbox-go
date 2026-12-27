@@ -54,6 +54,10 @@ type Sandbox struct {
 	TimeoutS int `json:"timeout_s"`
 	// AlwaysOn: no lifetime, runs until removed.
 	AlwaysOn bool `json:"always_on"`
+	// Forkable: can be forked with its memory and processes.
+	Forkable bool `json:"forkable"`
+	// ParentID is the sandbox this one was forked from.
+	ParentID *string `json:"parent_id"`
 	// Network is nil for the defaults (public egress).
 	Network *NetworkPolicy `json:"network"`
 	Files   *FilePolicy    `json:"files"`
@@ -73,6 +77,9 @@ type CreateSandboxOptions struct {
 	// AlwaysOn gives the sandbox no lifetime: it runs until you remove it, billed for every
 	// second it runs, and stops if your credit runs out. TimeoutS is ignored.
 	AlwaysOn bool `json:"always_on,omitempty"`
+	// Forkable boots the sandbox so it can be forked later (ForkSandbox), with its memory
+	// and running processes. Allowlist egress rules can't be forked yet.
+	Forkable bool `json:"forkable,omitempty"`
 	// Env is set for the workload and every exec.
 	Env map[string]string `json:"env,omitempty"`
 	// Capture records what runs inside: processes, file changes, connections, HTTPS and

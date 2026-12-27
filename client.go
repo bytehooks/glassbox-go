@@ -104,6 +104,25 @@ func (c *Client) PauseSandbox(ctx context.Context, id string) (*Sandbox, error) 
 	return c.sandboxAction(ctx, id, "pause")
 }
 
+// ForkSandbox copies a forkable sandbox while it runs (or is paused): memory, running
+// processes and files. It returns the copy with status "starting"; wait for it with
+// WaitUntilRunning. The copy runs on the same host, keeps the source's settings and is
+// billed as a new sandbox; its network rules are fixed. It fails while a command started
+// with Exec is still running. name may be empty.
+func (c *Client) ForkSandbox(ctx context.Context, id, name string) (*Sandbox, error) {
+	var resp struct {
+		Sandbox Sandbox `json:"sandbox"`
+	}
+	body := map[string]string{}
+	if name != "" {
+		body["name"] = name
+	}
+	if err := c.doJSON(ctx, http.MethodPost, sbxPath(id, "/fork"), body, 6*time.Minute, &resp); err != nil {
+		return nil, err
+	}
+	return &resp.Sandbox, nil
+}
+
 // ResumeSandbox resumes a paused sandbox where it left off.
 func (c *Client) ResumeSandbox(ctx context.Context, id string) (*Sandbox, error) {
 	return c.sandboxAction(ctx, id, "resume")
