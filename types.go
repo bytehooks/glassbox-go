@@ -49,6 +49,10 @@ type Sandbox struct {
 	CreatedAtUnixMs int64         `json:"created_at_unix_ms"`
 	HostPID         *int          `json:"host_pid"`
 	LastError       *string       `json:"last_error"`
+	// TimeoutS is the lifetime in seconds; 0 for an always-on sandbox.
+	TimeoutS int `json:"timeout_s"`
+	// AlwaysOn: no lifetime, runs until removed.
+	AlwaysOn bool `json:"always_on"`
 	// Network is nil for the defaults (public egress).
 	Network *NetworkPolicy `json:"network"`
 	Files   *FilePolicy    `json:"files"`
@@ -65,6 +69,9 @@ type CreateSandboxOptions struct {
 	MemoryMiB int `json:"memory_mib,omitempty"`
 	// TimeoutS is the lifetime in seconds (60-86400, default 3600).
 	TimeoutS int `json:"timeout_s,omitempty"`
+	// AlwaysOn gives the sandbox no lifetime: it runs until you remove it, billed for every
+	// second it runs, and stops if your credit runs out. TimeoutS is ignored.
+	AlwaysOn bool `json:"always_on,omitempty"`
 	// Env is set for the workload and every exec.
 	Env map[string]string `json:"env,omitempty"`
 	// Capture records what runs inside: processes, file changes, connections, HTTPS and
