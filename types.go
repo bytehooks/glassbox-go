@@ -9,6 +9,7 @@ type SandboxStatus string
 const (
 	StatusStarting SandboxStatus = "starting"
 	StatusRunning  SandboxStatus = "running"
+	StatusPaused   SandboxStatus = "paused"
 	StatusFailed   SandboxStatus = "failed"
 	StatusRemoved  SandboxStatus = "removed"
 )

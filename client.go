@@ -97,6 +97,28 @@ func (c *Client) RemoveSandbox(ctx context.Context, id string) error {
 	return c.doJSON(ctx, http.MethodDelete, sbxPath(id, ""), nil, c.timeout, nil)
 }
 
+// PauseSandbox suspends the sandbox's microVM, keeping its memory and running processes.
+// While paused it is billed for memory only, its lifetime clock stops, and commands and
+// files are refused until ResumeSandbox. Open network connections may time out.
+func (c *Client) PauseSandbox(ctx context.Context, id string) (*Sandbox, error) {
+	return c.sandboxAction(ctx, id, "pause")
+}
+
+// ResumeSandbox resumes a paused sandbox where it left off.
+func (c *Client) ResumeSandbox(ctx context.Context, id string) (*Sandbox, error) {
+	return c.sandboxAction(ctx, id, "resume")
+}
+
+func (c *Client) sandboxAction(ctx context.Context, id, verb string) (*Sandbox, error) {
+	var resp struct {
+		Sandbox Sandbox `json:"sandbox"`
+	}
+	if err := c.doJSON(ctx, http.MethodPost, sbxPath(id, "/"+verb), nil, c.timeout, &resp); err != nil {
+		return nil, err
+	}
+	return &resp.Sandbox, nil
+}
+
 // WaitUntilRunning polls until the sandbox is running. It returns a *SandboxFailedError
 // if the sandbox fails or is removed first.
 func (c *Client) WaitUntilRunning(ctx context.Context, id string, timeout time.Duration) (*Sandbox, error) {

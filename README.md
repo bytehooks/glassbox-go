@@ -82,6 +82,15 @@ _, err = gb.UpdateNetwork(ctx, sbx.ID, glassbox.NetworkPolicy{Egress: glassbox.E
 blocked, err := gb.BlockedConnections(ctx, sbx.ID) // [{T, IP, Port, Host, Reason}]
 ```
 
+## Pause and resume
+
+```go
+_, err = gb.PauseSandbox(ctx, sbx.ID)  // memory and processes kept; billed for memory only
+_, err = gb.ResumeSandbox(ctx, sbx.ID) // carries on where it left off
+```
+
+While paused, the lifetime clock stops and Exec, files and network changes are refused.
+
 ## See what ran inside
 
 Create the sandbox with `Capture: true`, then call `gb.Activity(ctx, id)` to get the processes, file
